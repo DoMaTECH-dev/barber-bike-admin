@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Barber Bike — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#171009; --card:#261a10; --card2:#30200f;
+  --line:#4d3620; --text:#f6ecdc; --muted:#c8ab88;
+  --tan:#d9a05b; --tan-dark:#2a1808; --copper:#c96a35;
+  --green:#8aa860; --red:#cf5a45; --red-bg:rgba(207,90,69,.13);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 85% -5%,rgba(201,106,53,.14),transparent 60%),
+    repeating-linear-gradient(93deg,rgba(217,160,91,.022) 0 2px,transparent 2px 7px),
+    var(--bg);
+  font-family:"Manrope",system-ui,sans-serif;line-height:1.5;
+}
+button,input{font:inherit}
+button{min-height:44px;cursor:pointer}
+button[disabled]{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+header{
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+  padding:14px 16px;border:1px solid rgba(238,194,127,.35);border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(255,240,214,.14),rgba(255,240,214,.03) 45%,rgba(255,240,214,0) 65%),linear-gradient(135deg,rgba(176,116,62,.20),rgba(92,54,26,.12) 52%,rgba(140,84,40,.16));
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,246,230,.35),0 12px 30px rgba(0,0,0,.30);
+}
+.brand{line-height:1.05;min-width:0}
+.brand strong{font-family:"Bebas Neue",sans-serif;font-size:1.55rem;letter-spacing:.05em;font-weight:400;white-space:nowrap}
+.brand strong em{font-style:normal;color:var(--tan)}
+.brand span{display:block;font-size:.82rem;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font-family:"Bebas Neue",sans-serif;font-weight:400;letter-spacing:.04em;font-size:2rem;margin:28px 0 4px}
+h2::after{content:"";display:block;width:64px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--copper),var(--tan));margin-top:8px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{
+  background:linear-gradient(160deg,var(--card2),var(--card) 70%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  box-shadow:0 18px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,232,196,.08);
+}
+.glass-btn{
+  border:1px solid rgba(238,194,127,.55);color:#f2cd92;font-weight:800;border-radius:999px;
+  padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,rgba(255,240,214,.20),rgba(255,240,214,.05) 42%,rgba(255,240,214,0) 62%),linear-gradient(135deg,rgba(176,116,62,.24),rgba(92,54,26,.13) 52%,rgba(140,84,40,.20));
+  -webkit-backdrop-filter:blur(18px) saturate(185%) brightness(1.08);backdrop-filter:blur(18px) saturate(185%) brightness(1.08);
+  box-shadow:inset 0 1px 0 rgba(255,246,230,.45),0 10px 26px rgba(0,0,0,.25);
+}
+.glass-btn.primary{color:var(--tan-dark);background:linear-gradient(180deg,rgba(255,240,214,.55),rgba(217,160,91,.85) 55%,rgba(201,106,53,.75))}
+.glass-btn.danger{color:#f0a08e;border-color:rgba(207,90,69,.65)}
+.glass-btn.small{min-height:40px;padding:8px 14px;font-size:.9rem}
+.link-btn{background:none;border:0;color:var(--tan);font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+label{display:block;font-weight:800;margin:14px 0 6px}
+input{
+  width:100%;min-height:50px;border-radius:13px;border:1.5px solid var(--line);
+  background:rgba(23,16,9,.72);color:var(--text);padding:12px 14px;
+}
+input[type="date"]{color-scheme:dark}
+.login-card{max-width:440px;margin:34px auto 0}
+.login-card .glass-btn{width:100%;margin-top:18px}
+.login-card .link-btn{display:block;margin:8px auto 0}
+.status{display:none;border-radius:13px;padding:12px 14px;margin:16px 0 0;font-weight:700}
+.status.show{display:block}
+.status.ok{background:rgba(138,168,96,.16);border:1px solid rgba(138,168,96,.55);color:#cfe3ae}
+.status.error{background:var(--red-bg);border:1px solid rgba(207,90,69,.55);color:#f0b3a4}
+.hidden{display:none!important}
+.bookings{display:grid;gap:12px}
+.booking{padding:16px}
+.booking-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.booking h3{margin:0;font-size:1.12rem}
+.booking .when{color:var(--tan);font-weight:800}
+.booking p{margin:6px 0 0;color:var(--muted)}
+.booking p b{color:var(--text)}
+.badge{flex:0 0 auto;border-radius:999px;padding:4px 11px;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);color:var(--muted)}
+.badge.pending{color:#f2cd92;border-color:rgba(238,194,127,.6)}
+.badge.confirmed{color:#cfe3ae;border-color:rgba(138,168,96,.65)}
+.badge.cancelled{color:#f0a08e;border-color:rgba(207,90,69,.65)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.empty{color:var(--muted);text-align:center;padding:26px 16px}
+.block-tools{display:grid;gap:14px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.time-slot{
+  border-radius:13px;border:2px solid rgba(138,168,96,.65);padding:10px 4px;text-align:center;
+  background:rgba(138,168,96,.12);color:var(--text);font-weight:800;line-height:1.2;
+}
+.time-slot small{display:block;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:2px}
+.time-slot.blocked{background:var(--red-bg);border-color:rgba(207,90,69,.65);color:#f0b3a4}
+.time-slot.booked{background:rgba(217,160,91,.14);border-color:rgba(217,160,91,.65);color:#f2cd92;cursor:not-allowed}
+@media (min-width:640px){
+  .wrap{padding-left:22px;padding-right:22px}
+  .times{grid-template-columns:repeat(6,1fr)}
+  .block-tools{grid-template-columns:240px 1fr;align-items:start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <strong>BARBER <em>BIKE</em></strong>
+      <span id="admin-subtitle">Painel do Leandro Carneiro</span>
+    </div>
+    <button type="button" class="glass-btn small hidden" id="logout">Sair</button>
+  </header>
+
+  <main>
+    <section id="login-view" class="card login-card" aria-labelledby="login-title">
+      <h2 id="login-title" style="margin-top:0">Entrar</h2>
+      <p class="sub">Área do barbeiro. Use o e-mail e a senha do admin.</p>
+      <form id="login-form">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required placeholder="voce@exemplo.com">
+        <label for="password">Senha</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+        <button type="submit" class="glass-btn primary" id="login-btn">Entrar no painel</button>
+        <button type="button" class="link-btn" id="forgot">Esqueci a senha</button>
+      </form>
+      <p class="status" id="login-status" role="alert"></p>
+    </section>
+
+    <section id="panel-view" class="hidden" aria-labelledby="bookings-title">
+      <p class="status" id="panel-status" role="status" aria-live="polite"></p>
+
+      <h2 id="bookings-title">Agendamentos</h2>
+      <p class="sub">Próximos agendamentos, do mais perto para o mais longe. Atualiza em tempo real.</p>
+      <div class="bookings" id="bookings">
+        <div class="card empty">Carregando agendamentos…</div>
+      </div>
+
+      <h2>Bloquear horários</h2>
+      <p class="sub">Escolha o dia e toque num horário livre para bloquear, ou num bloqueado para liberar. Horário com agendamento não muda por aqui.</p>
+      <div class="card block-tools">
+        <div>
+          <label for="block-date" style="margin-top:0">Dia</label>
+          <input id="block-date" type="date">
+          <p class="sub" id="block-note" style="margin:10px 0 0"></p>
+        </div>
+        <div class="times" id="block-times" aria-label="Horários do dia escolhido"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  "use strict";
+  var ADMIN_EMAIL="domatech.dev+barberbike@gmail.com";
+  var FIREBASE_CONFIG={
+    apiKey:"AIzaSyC0Gv0SvLtNk3OtXKUnrPu2CdBJI0pgcuU",
+    authDomain:"barber-bike.firebaseapp.com",
+    projectId:"barber-bike",
+    storageBucket:"barber-bike.firebasestorage.app",
+    messagingSenderId:"759940480672",
+    appId:"1:759940480672:web:eee965f1ab9d2527c413c5"
+  };
+  var TIMES=["09:00","09:30","10:00","10:30","11:00","11:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"];
+  var WEEKDAYS_FULL=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+
+  var loginView=document.getElementById("login-view");
+  var panelView=document.getElementById("panel-view");
+  var loginStatus=document.getElementById("login-status");
+  var panelStatus=document.getElementById("panel-status");
+  var logoutBtn=document.getElementById("logout");
+  var bookingsEl=document.getElementById("bookings");
+  var blockDateEl=document.getElementById("block-date");
+  var blockTimesEl=document.getElementById("block-times");
+  var blockNoteEl=document.getElementById("block-note");
+
+  var auth=null,db=null;
+  try{
+    if(window.firebase){
+      if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+      auth=firebase.auth();
+      db=firebase.firestore();
+    }
+  }catch(err){auth=null;db=null;}
+
+  function showStatus(el,text,kind){
+    el.textContent=text||"";
+    el.className="status"+(text?" show "+kind:"");
+  }
+  function escapeHtml(value){
+    return String(value==null?"":value)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function pad2(v){return ("0"+v).slice(-2);}
+  function dateKey(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+  function parseDateKey(key){
+    var parts=String(key||"").split("-");
+    if(parts.length!==3)return null;
+    return new Date(+parts[0],+parts[1]-1,+parts[2]);
+  }
+  function prettyDate(key){
+    var d=parseDateKey(key);
+    if(!d)return key;
+    return WEEKDAYS_FULL[d.getDay()]+", "+pad2(d.getDate())+"/"+pad2(d.getMonth()+1)+"/"+d.getFullYear();
+  }
+  function money(v){return "R$ "+Number(v||0).toFixed(2).replace(".",",");}
+  function authErrorText(err){
+    var code=err&&err.code||"";
+    if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found")return "E-mail ou senha incorretos. Confira e tente de novo.";
+    if(code==="auth/invalid-email")return "Esse e-mail não parece válido.";
+    if(code==="auth/too-many-requests")return "Muitas tentativas seguidas. Aguarde um pouco e tente de novo.";
+    if(code==="auth/network-request-failed")return "Sem conexão agora. Confira sua internet e tente de novo.";
+    return "Não consegui entrar agora. Confira sua internet e tente de novo.";
+  }
+
+  if(!auth||!db){
+    showStatus(loginStatus,"Não consegui conectar ao Firebase. Confira sua internet e recarregue a página.","error");
+    document.getElementById("login-btn").disabled=true;
+    return;
+  }
+
+  /* LOGIN */
+  document.getElementById("login-form").addEventListener("submit",function(event){
+    event.preventDefault();
+    var email=document.getElementById("email").value.trim();
+    var password=document.getElementById("password").value;
+    var btn=document.getElementById("login-btn");
+    btn.disabled=true;btn.textContent="Entrando…";
+    showStatus(loginStatus,"","");
+    auth.signInWithEmailAndPassword(email,password).catch(function(err){
+      showStatus(loginStatus,authErrorText(err),"error");
+    }).then(function(){
+      btn.disabled=false;btn.textContent="Entrar no painel";
+    });
+  });
+  document.getElementById("forgot").addEventListener("click",function(){
+    var email=document.getElementById("email").value.trim();
+    if(!email){
+      showStatus(loginStatus,"Digite seu e-mail acima e toque em “Esqueci a senha” de novo.","error");
+      document.getElementById("email").focus();
+      return;
+    }
+    auth.sendPasswordResetEmail(email).then(function(){
+      showStatus(loginStatus,"Enviei um link para redefinir a senha para "+email+". Confira a caixa de entrada e o spam.","ok");
+    }).catch(function(err){
+      showStatus(loginStatus,authErrorText(err),"error");
+    });
+  });
+  logoutBtn.addEventListener("click",function(){
+    auth.signOut();
+  });
+
+  /* PAINEL */
+  var stopBookings=null,stopSlots=null;
+  var slotsById={};
+
+  function statusLabel(status){
+    if(status==="confirmed")return "Confirmado";
+    if(status==="cancelled")return "Cancelado";
+    return "Pendente";
+  }
+  function renderBookings(bookings){
+    if(!bookings.length){
+      bookingsEl.innerHTML='<div class="card empty">Nenhum agendamento próximo por aqui.</div>';
+      return;
+    }
+    bookingsEl.innerHTML=bookings.map(function(item){
+      var b=item.data;
+      var digits=String(b.whatsapp||"").replace(/\D/g,"");
+      var waLink=digits?'<a class="glass-btn small" target="_blank" rel="noopener" href="https://wa.me/55'+digits+'">WhatsApp</a>':"";
+      var confirmBtn=b.status==="pending"
+        ? '<button type="button" class="glass-btn small primary" data-action="confirm" data-id="'+item.id+'">Confirmar</button>' : "";
+      var cancelBtn=b.status!=="cancelled"
+        ? '<button type="button" class="glass-btn small" data-action="cancel" data-id="'+item.id+'">Cancelar e liberar horário</button>' : "";
+      return '<article class="card booking">'+
+        '<div class="booking-top"><div>'+
+          '<h3>'+escapeHtml(b.name)+'</h3>'+
+          '<div class="when">'+escapeHtml(prettyDate(b.date))+' às '+escapeHtml(b.time)+'</div>'+
+        '</div><span class="badge '+escapeHtml(b.status||"pending")+'">'+statusLabel(b.status)+'</span></div>'+
+        '<p><b>'+escapeHtml(b.serviceName)+'</b> · '+money(b.price)+' · '+escapeHtml(b.payment)+'</p>'+
+        '<p>WhatsApp: <b>'+escapeHtml(b.whatsapp)+'</b></p>'+
+        '<div class="actions">'+confirmBtn+cancelBtn+waLink+
+          '<button type="button" class="glass-btn small danger" data-action="delete" data-id="'+item.id+'">Excluir</button>'+
+        '</div></article>';
+    }).join("");
+  }
+  function startBookings(){
+    var today=new Date();today.setHours(0,0,0,0);
+    stopBookings=db.collection("bookings")
+      .where("date",">=",dateKey(today))
+      .orderBy("date")
+      .onSnapshot(function(snapshot){
+        var bookings=[];
+        snapshot.forEach(function(doc){bookings.push({id:doc.id,data:doc.data()||{}});});
+        bookings.sort(function(a,b){
+          var ka=(a.data.date||"")+" "+(a.data.time||"");
+          var kb=(b.data.date||"")+" "+(b.data.time||"");
+          return ka<kb?-1:ka>kb?1:0;
+        });
+        renderBookings(bookings);
+      },function(){
+        bookingsEl.innerHTML='<div class="card empty">Não consegui carregar os agendamentos. Confira sua internet e recarregue a página.</div>';
+        showStatus(panelStatus,"Falha ao carregar agendamentos. Confira sua internet.","error");
+      });
+  }
+
+  function slotIdFor(date,time){return date+"_"+time;}
+  function renderBlockTimes(){
+    var date=blockDateEl.value;
+    var parsed=parseDateKey(date);
+    blockTimesEl.innerHTML="";
+    if(!date||!parsed){
+      blockNoteEl.textContent="Escolha um dia.";
+      return;
+    }
+    if(parsed.getDay()===0){
+      blockNoteEl.textContent="Domingo a barbearia fica fechada.";
+      return;
+    }
+    blockNoteEl.textContent=prettyDate(date);
+    TIMES.forEach(function(time){
+      var slot=slotsById[slotIdFor(date,time)];
+      var btn=document.createElement("button");
+      btn.type="button";
+      if(slot&&slot.status==="booked"){
+        btn.className="time-slot booked";btn.disabled=true;
+        btn.innerHTML=escapeHtml(time)+"<small>Agendado</small>";
+      }else if(slot&&slot.status==="blocked"){
+        btn.className="time-slot blocked";
+        btn.innerHTML=escapeHtml(time)+"<small>Bloqueado · liberar</small>";
+        btn.addEventListener("click",function(){toggleBlock(date,time,false,btn);});
+      }else{
+        btn.className="time-slot";
+        btn.innerHTML=escapeHtml(time)+"<small>Livre · bloquear</small>";
+        btn.addEventListener("click",function(){toggleBlock(date,time,true,btn);});
+      }
+      blockTimesEl.appendChild(btn);
+    });
+  }
+  function startSlots(){
+    if(stopSlots)stopSlots();
+    slotsById={};
+    renderBlockTimes();
+    stopSlots=db.collection("slots")
+      .where("date","==",blockDateEl.value)
+      .onSnapshot(function(snapshot){
+        slotsById={};
+        snapshot.forEach(function(doc){slotsById[doc.id]=doc.data()||{};});
+        renderBlockTimes();
+      },function(){
+        showStatus(panelStatus,"Falha ao carregar os horários do dia. Confira sua internet.","error");
+      });
+  }
+  function toggleBlock(date,time,block,btn){
+    btn.disabled=true;
+    var ref=db.collection("slots").doc(slotIdFor(date,time));
+    var action=block
+      ? ref.set({
+          date:date,time:time,status:"blocked",bookingId:null,
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        })
+      : ref.delete();
+    action.then(function(){
+      showStatus(panelStatus,block
+        ? "Horário "+time+" de "+prettyDate(date)+" bloqueado."
+        : "Horário "+time+" de "+prettyDate(date)+" liberado.","ok");
+    }).catch(function(){
+      btn.disabled=false;
+      showStatus(panelStatus,"Não consegui "+(block?"bloquear":"liberar")+" esse horário. Confira sua internet e tente de novo.","error");
+    });
+  }
+  blockDateEl.addEventListener("change",startSlots);
+
+  bookingsEl.addEventListener("click",function(event){
+    var btn=event.target.closest("[data-action]");
+    if(!btn)return;
+    var action=btn.getAttribute("data-action");
+    var id=btn.getAttribute("data-id");
+    var bookingRef=db.collection("bookings").doc(id);
+    if(action==="confirm"){
+      btn.disabled=true;
+      bookingRef.update({status:"confirmed"}).then(function(){
+        showStatus(panelStatus,"Agendamento confirmado.","ok");
+      }).catch(function(){
+        btn.disabled=false;
+        showStatus(panelStatus,"Não consegui confirmar. Confira sua internet e tente de novo.","error");
+      });
+      return;
+    }
+    var question=action==="cancel"
+      ? "Cancelar este agendamento e liberar o horário para outro cliente?"
+      : "Excluir este agendamento de vez? O horário também será liberado.";
+    if(!window.confirm(question))return;
+    btn.disabled=true;
+    db.runTransaction(function(tx){
+      return tx.get(bookingRef).then(function(bookingDoc){
+        if(!bookingDoc.exists)return;
+        var data=bookingDoc.data()||{};
+        var slotRef=data.slotId?db.collection("slots").doc(data.slotId):null;
+        var finish=function(slotDoc){
+          if(action==="cancel")tx.update(bookingRef,{status:"cancelled"});
+          else tx.delete(bookingRef);
+          if(slotRef&&slotDoc&&slotDoc.exists&&(slotDoc.data()||{}).bookingId===id){
+            tx.delete(slotRef);
+          }
+        };
+        if(slotRef)return tx.get(slotRef).then(finish);
+        finish(null);
+      });
+    }).then(function(){
+      showStatus(panelStatus,action==="cancel"
+        ? "Agendamento cancelado e horário liberado."
+        : "Agendamento excluído e horário liberado.","ok");
+    }).catch(function(){
+      btn.disabled=false;
+      showStatus(panelStatus,"Não consegui concluir agora. Confira sua internet e tente de novo.","error");
+    });
+  });
+
+  function showPanel(user){
+    loginView.classList.add("hidden");
+    panelView.classList.remove("hidden");
+    logoutBtn.classList.remove("hidden");
+    document.getElementById("admin-subtitle").textContent=user.email;
+    var today=new Date();
+    blockDateEl.min=dateKey(today);
+    if(!blockDateEl.value)blockDateEl.value=dateKey(today);
+    if(!stopBookings)startBookings();
+    startSlots();
+  }
+  function showLogin(){
+    if(stopBookings){stopBookings();stopBookings=null;}
+    if(stopSlots){stopSlots();stopSlots=null;}
+    panelView.classList.add("hidden");
+    loginView.classList.remove("hidden");
+    logoutBtn.classList.add("hidden");
+    document.getElementById("admin-subtitle").textContent="Painel do Leandro Carneiro";
+    document.getElementById("password").value="";
+  }
+
+  auth.onAuthStateChanged(function(user){
+    if(!user){showLogin();return;}
+    if(user.email!==ADMIN_EMAIL){
+      auth.signOut().then(function(){
+        showLogin();
+        showStatus(loginStatus,"Este e-mail não tem acesso ao painel do Barber Bike.","error");
+      });
+      return;
+    }
+    showPanel(user);
+  });
+})();
+</script>
+</body>
+</html>
