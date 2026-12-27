@@ -31,12 +31,13 @@ button{min-height:44px;cursor:pointer}
 button[disabled]{opacity:.55;cursor:wait}
 :focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 .wrap{max-width:880px;margin:0 auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+html,body{overflow-x:hidden}
 .bg-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(760px 460px at 16% 8%,rgba(232,165,88,.17),transparent 62%),radial-gradient(820px 500px at 86% 6%,rgba(232,165,88,.15),transparent 62%),radial-gradient(900px 420px at 50% 108%,rgba(201,106,53,.13),transparent 64%),linear-gradient(180deg,#2b1a0e 0%,#1d1209 58%,#120b06 100%)}
+#bg-wave{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wrap{position:relative;z-index:1}
 .bg-item{position:absolute;left:var(--x);top:var(--y);width:var(--w);opacity:var(--o,.45);color:#d9a05b;transform:translate3d(0,0,0) rotate(var(--r,0deg));animation:bg-sway var(--d,24s) ease-in-out var(--delay,0s) infinite alternate;will-change:transform}
 .bg-item svg{width:100%;height:auto;display:block;overflow:visible}
 .bg-item.bike{color:#c98a4b}
-.bg-item.comb{color:#e0aa63}
 .bg-item.scissors{color:#e9c48a}
 @keyframes bg-sway{from{transform:translate3d(calc(var(--move,6vw) * -1),0,0) rotate(var(--r,0deg))}to{transform:translate3d(var(--move,6vw),var(--bob,8px),0) rotate(calc(var(--r,0deg) + 3deg))}}
 @media (max-width:640px){.bg-item{width:calc(var(--w) * .72);opacity:calc(var(--o,.45) * .88)}}
@@ -44,8 +45,8 @@ button[disabled]{opacity:.55;cursor:wait}
 header{
   position:relative;display:flex;align-items:center;gap:12px;justify-content:center;text-align:center;
   padding:14px 16px;border:1px solid rgba(238,194,127,.35);border-radius:var(--radius);
-  background:linear-gradient(180deg,rgba(255,240,214,.09),rgba(255,240,214,.02) 45%,rgba(255,240,214,0) 65%),linear-gradient(135deg,rgba(176,116,62,.12),rgba(92,54,26,.07) 52%,rgba(140,84,40,.10));
-  -webkit-backdrop-filter:blur(9px) saturate(150%);backdrop-filter:blur(9px) saturate(150%);
+  background:linear-gradient(180deg,rgba(255,240,214,.06),rgba(255,240,214,.01) 45%,rgba(255,240,214,0) 65%),linear-gradient(135deg,rgba(176,116,62,.07),rgba(92,54,26,.04) 52%,rgba(140,84,40,.06));
+  -webkit-backdrop-filter:blur(1.5px) saturate(140%);backdrop-filter:blur(1.5px) saturate(140%);
   box-shadow:inset 0 1px 0 rgba(255,246,230,.35),0 12px 30px rgba(0,0,0,.30);
 }
 .brand{line-height:1.05;min-width:0;text-shadow:0 2px 10px rgba(0,0,0,.75)}
@@ -79,10 +80,10 @@ input{
 input[type="date"]{color-scheme:dark}
 .login-card{
   max-width:440px;margin:34px auto 0;text-align:center;
-  background:linear-gradient(160deg,rgba(64,42,22,.34),rgba(38,26,16,.29) 70%);
+  background:linear-gradient(160deg,rgba(64,42,22,.07),rgba(38,26,16,.05) 70%);
   border-color:rgba(238,194,127,.42);
-  -webkit-backdrop-filter:blur(8px) saturate(150%) brightness(1.04);
-  backdrop-filter:blur(8px) saturate(150%) brightness(1.04);
+  -webkit-backdrop-filter:blur(1.5px) saturate(140%) brightness(1.04);
+  backdrop-filter:blur(1.5px) saturate(140%) brightness(1.04);
   box-shadow:0 22px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,240,214,.28);
 }
 .login-card .sub{text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.8)}
@@ -141,18 +142,14 @@ input[type="date"]{color-scheme:dark}
 </style>
 </head>
 <body>
-<div class="bg-scene" aria-hidden="true">
+<div class="bg-scene" id="bg-scene" aria-hidden="true">
+<canvas id="bg-wave"></canvas>
 <svg width="0" height="0" style="position:absolute" focusable="false">
   <defs>
     <symbol id="bg-bike" viewBox="0 0 120 72">
       <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="28" cy="50" r="17"/><circle cx="92" cy="50" r="17"/>
         <path d="M28 50 52 24h24l16 26M52 24l12 26h28M64 50 76 24M40 18h18M82 16q10-4 15 3"/>
-      </g>
-    </symbol>
-    <symbol id="bg-comb" viewBox="0 0 84 42">
-      <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
-        <path d="M6 10h72M14 10v24M26 10v24M38 10v24M50 10v24M62 10v24M74 10v24"/>
       </g>
     </symbol>
     <symbol id="bg-scissors" viewBox="0 0 72 72">
@@ -168,14 +165,6 @@ input[type="date"]{color-scheme:dark}
   <span class="bg-item bike" style="--x:8%;--y:58%;--w:138px;--r:2deg;--d:28s;--delay:-11s;--move:6vw;--o:0.44"><svg viewBox="0 0 120 72"><use href="#bg-bike"/></svg></span>
   <span class="bg-item bike" style="--x:76%;--y:56%;--w:150px;--r:-3deg;--d:24s;--delay:-4s;--move:5vw;--o:0.48"><svg viewBox="0 0 120 72"><use href="#bg-bike"/></svg></span>
   <span class="bg-item bike" style="--x:40%;--y:82%;--w:124px;--r:2deg;--d:32s;--delay:-15s;--move:7vw;--o:0.4"><svg viewBox="0 0 120 72"><use href="#bg-bike"/></svg></span>
-  <span class="bg-item comb" style="--x:24%;--y:6%;--w:76px;--r:-12deg;--d:20s;--delay:-2s;--move:5vw;--o:0.52"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
-  <span class="bg-item comb" style="--x:56%;--y:8%;--w:66px;--r:10deg;--d:23s;--delay:-8s;--move:6vw;--o:0.48"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
-  <span class="bg-item comb" style="--x:88%;--y:28%;--w:72px;--r:16deg;--d:21s;--delay:-13s;--move:5vw;--o:0.5"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
-  <span class="bg-item comb" style="--x:2%;--y:36%;--w:68px;--r:-16deg;--d:25s;--delay:-5s;--move:6vw;--o:0.46"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
-  <span class="bg-item comb" style="--x:30%;--y:40%;--w:60px;--r:12deg;--d:19s;--delay:-16s;--move:7vw;--o:0.42"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
-  <span class="bg-item comb" style="--x:62%;--y:38%;--w:70px;--r:-10deg;--d:24s;--delay:-9s;--move:6vw;--o:0.46"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
-  <span class="bg-item comb" style="--x:18%;--y:82%;--w:74px;--r:14deg;--d:22s;--delay:-3s;--move:6vw;--o:0.48"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
-  <span class="bg-item comb" style="--x:84%;--y:84%;--w:64px;--r:-14deg;--d:20s;--delay:-12s;--move:5vw;--o:0.5"><svg viewBox="0 0 84 42"><use href="#bg-comb"/></svg></span>
   <span class="bg-item scissors" style="--x:38%;--y:4%;--w:62px;--r:-10deg;--d:22s;--delay:-7s;--move:5vw;--o:0.52"><svg viewBox="0 0 72 72"><use href="#bg-scissors"/></svg></span>
   <span class="bg-item scissors" style="--x:90%;--y:66%;--w:58px;--r:12deg;--d:26s;--delay:-14s;--move:5vw;--o:0.48"><svg viewBox="0 0 72 72"><use href="#bg-scissors"/></svg></span>
   <span class="bg-item scissors" style="--x:2%;--y:76%;--w:56px;--r:8deg;--d:24s;--delay:-10s;--move:6vw;--o:0.46"><svg viewBox="0 0 72 72"><use href="#bg-scissors"/></svg></span>
@@ -246,6 +235,94 @@ input[type="date"]{color-scheme:dark}
   </main>
 </div>
 
+<script>
+/* Fundo do login: malha ondulada de bolinhas em perspectiva (canvas próprio). */
+(function(){
+  "use strict";
+  var canvas=document.getElementById("bg-wave");
+  var scene=document.getElementById("bg-scene");
+  if(!canvas||!canvas.getContext)return;
+  var ctx=canvas.getContext("2d");
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W=0,H=0,raf=0,running=false;
+  var pointer={x:-9999,y:-9999,active:false};
+
+  function resize(){
+    var dpr=Math.min(window.devicePixelRatio||1,1.5);
+    W=window.innerWidth;H=window.innerHeight;
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(reduced)draw(0);
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    var time=t*0.001;
+    var cols=W<640?34:52, rows=W<640?22:30;
+    var horizon=H*0.18, floor=H*1.02;
+    for(var r=0;r<rows;r++){
+      var depth=r/(rows-1);                 /* 0 longe, 1 perto */
+      var persp=Math.pow(depth,1.65);
+      var baseY=horizon+(floor-horizon)*persp;
+      var spread=0.55+persp*1.5;            /* largura da malha em perspectiva */
+      for(var c=0;c<cols;c++){
+        var u=c/(cols-1)*2-1;               /* -1 .. 1 */
+        var x=W/2+u*W*0.62*spread;
+        if(x<-20||x>W+20)continue;
+        var wave=Math.sin(u*4.2+time*1.15+depth*5.2)+Math.cos(depth*6.5-time*0.9+u*1.8);
+        var lift=wave*(4+persp*17);
+        var y=baseY-lift;
+        var glow=0;
+        if(pointer.active){
+          var dx=x-pointer.x,dy=y-pointer.y;
+          var dist=Math.sqrt(dx*dx+dy*dy);
+          var radius=W<640?110:170;
+          if(dist<radius){
+            var k=1-dist/radius;
+            y-=k*k*34;glow=k;
+          }
+        }
+        var size=0.7+persp*2.3+glow*1.6;
+        var alpha=0.10+persp*0.55+glow*0.35;
+        ctx.beginPath();
+        ctx.arc(x,y,size,0,Math.PI*2);
+        ctx.fillStyle=glow>0.25
+          ? "rgba(242,205,146,"+Math.min(alpha,0.95)+")"
+          : "rgba(217,160,91,"+alpha+")";
+        ctx.fill();
+      }
+    }
+  }
+  function frame(t){
+    if(!running)return;
+    draw(t);
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){
+    if(reduced||running||scene.classList.contains("hidden")||document.hidden)return;
+    running=true;raf=requestAnimationFrame(frame);
+  }
+  function stop(){
+    running=false;
+    if(raf)cancelAnimationFrame(raf);
+    raf=0;
+  }
+  window.__bgWave={start:start,stop:stop};
+
+  window.addEventListener("resize",resize);
+  window.addEventListener("pointermove",function(e){
+    pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;
+  },{passive:true});
+  window.addEventListener("pointerdown",function(e){
+    pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;
+  },{passive:true});
+  window.addEventListener("pointerleave",function(){pointer.active=false;});
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)stop();else start();
+  });
+  resize();
+  start();
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -529,6 +606,8 @@ input[type="date"]{color-scheme:dark}
   });
 
   function showPanel(user){
+    document.getElementById("bg-scene").classList.add("hidden");
+    if(window.__bgWave)window.__bgWave.stop();
     loginView.classList.add("hidden");
     panelView.classList.remove("hidden");
     logoutBtn.classList.remove("hidden");
@@ -543,6 +622,8 @@ input[type="date"]{color-scheme:dark}
     if(stopBookings){stopBookings();stopBookings=null;}
     if(stopSlots){stopSlots();stopSlots=null;}
     panelView.classList.add("hidden");
+    document.getElementById("bg-scene").classList.remove("hidden");
+    if(window.__bgWave)window.__bgWave.start();
     loginView.classList.remove("hidden");
     logoutBtn.classList.add("hidden");
     document.getElementById("admin-subtitle").textContent="Painel do Leandro Carneiro";
