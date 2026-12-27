@@ -32,8 +32,12 @@ button{min-height:44px;cursor:pointer}
 button[disabled]{opacity:.55;cursor:wait}
 :focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 .wrap{max-width:880px;margin:0 auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.bg-scene{position:fixed;inset:-4% -6%;z-index:-1;pointer-events:none;opacity:.9;animation:bg-drift 46s ease-in-out infinite alternate}
+.bg-scene svg{width:100%;height:100%;display:block}
+@keyframes bg-drift{from{transform:translateX(-1.2%) scale(1.02)}to{transform:translateX(1.2%) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.bg-scene{animation:none}}
 header{
-  display:flex;align-items:center;gap:12px;justify-content:space-between;
+  position:relative;display:flex;align-items:center;gap:12px;justify-content:center;text-align:center;
   padding:14px 16px;border:1px solid rgba(238,194,127,.35);border-radius:var(--radius);
   background:linear-gradient(180deg,rgba(255,240,214,.14),rgba(255,240,214,.03) 45%,rgba(255,240,214,0) 65%),linear-gradient(135deg,rgba(176,116,62,.20),rgba(92,54,26,.12) 52%,rgba(140,84,40,.16));
   -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
@@ -68,9 +72,34 @@ input{
   background:rgba(23,16,9,.72);color:var(--text);padding:12px 14px;
 }
 input[type="date"]{color-scheme:dark}
-.login-card{max-width:440px;margin:34px auto 0}
+.login-card{
+  max-width:440px;margin:34px auto 0;text-align:center;
+  background:linear-gradient(160deg,rgba(64,42,22,.52),rgba(38,26,16,.46) 70%);
+  border-color:rgba(238,194,127,.42);
+  -webkit-backdrop-filter:blur(16px) saturate(165%) brightness(1.05);
+  backdrop-filter:blur(16px) saturate(165%) brightness(1.05);
+  box-shadow:0 22px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,240,214,.28);
+}
+.login-card .sub{text-align:center}
+.login-card label{text-align:left}
 .login-card .glass-btn{width:100%;margin-top:18px}
 .login-card .link-btn{display:block;margin:8px auto 0}
+.login-logo{width:132px;height:132px;margin:2px auto 6px;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:52px}
+.eye-btn{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:42px;height:42px;min-height:42px;border:0;border-radius:50%;
+  background:transparent;color:var(--tan);display:flex;align-items:center;justify-content:center;padding:0;
+}
+.eye-btn:hover{background:rgba(217,160,91,.14)}
+.eye-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.eye-btn .eye-off{display:none}
+.eye-btn[aria-pressed="true"] .eye-on{display:none}
+.eye-btn[aria-pressed="true"] .eye-off{display:block}
+#logout{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+@media (max-width:520px){#logout{position:static;transform:none;margin-left:auto}header{justify-content:center}}
+
 .status{display:none;border-radius:13px;padding:12px 14px;margin:16px 0 0;font-weight:700}
 .status.show{display:block}
 .status.ok{background:rgba(138,168,96,.16);border:1px solid rgba(138,168,96,.55);color:#cfe3ae}
@@ -106,6 +135,65 @@ input[type="date"]{color-scheme:dark}
 </style>
 </head>
 <body>
+<div class="bg-scene" aria-hidden="true">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1a0e"/><stop offset=".62" stop-color="#1d1209"/><stop offset="1" stop-color="#120b06"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e8a558" stop-opacity=".5"/><stop offset="1" stop-color="#e8a558" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="pole-stripes" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <rect width="26" height="26" fill="#e9dcc4"/><rect width="13" height="26" fill="#b5533c"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="900" fill="url(#wall)"/>
+  <g stroke="#4d3620" stroke-width="3" opacity=".55">
+    <path d="M0 210H1440M0 430H1440M0 650H1440"/>
+    <path d="M180 0V900M420 0V900M660 0V900M900 0V900M1140 0V900M1320 0V900"/>
+  </g>
+  <ellipse cx="250" cy="150" rx="300" ry="190" fill="url(#lamp)"/>
+  <ellipse cx="1180" cy="130" rx="330" ry="200" fill="url(#lamp)"/>
+  <ellipse cx="720" cy="820" rx="620" ry="180" fill="url(#lamp)" opacity=".55"/>
+  <!-- bicicleta na parede -->
+  <g fill="none" stroke="#c98a4b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".82">
+    <circle cx="470" cy="330" r="92"/><circle cx="790" cy="330" r="92"/>
+    <path d="M470 330 600 205 790 330 650 330 600 205M650 330 690 215M600 205h-48M690 215h58"/>
+    <path d="M525 190h64M735 198q34-18 58 4"/>
+  </g>
+  <g fill="none" stroke="#e9dcc4" stroke-width="2.4" opacity=".4">
+    <path d="M470 238v184M378 330h184M405 265l130 130M535 265L405 395"/>
+    <path d="M790 238v184M698 330h184M725 265l130 130M855 265L725 395"/>
+  </g>
+  <!-- poste de barbeiro -->
+  <g opacity=".9">
+    <rect x="108" y="170" width="54" height="330" rx="27" fill="url(#pole-stripes)" stroke="#8a5a30" stroke-width="5"/>
+    <rect x="96" y="138" width="78" height="34" rx="10" fill="#6e4525"/>
+    <rect x="96" y="498" width="78" height="34" rx="10" fill="#6e4525"/>
+    <rect x="1232" y="170" width="54" height="330" rx="27" fill="url(#pole-stripes)" stroke="#8a5a30" stroke-width="5"/>
+    <rect x="1220" y="138" width="78" height="34" rx="10" fill="#6e4525"/>
+    <rect x="1220" y="498" width="78" height="34" rx="10" fill="#6e4525"/>
+  </g>
+  <!-- cadeiras de barbeiro -->
+  <g fill="#3a2413" stroke="#8a5a30" stroke-width="5" opacity=".92">
+    <path d="M215 610q0-88 62-88t62 88v58H215z"/>
+    <rect x="198" y="668" width="158" height="34" rx="16"/>
+    <path d="M277 702v72M218 790h118" fill="none" stroke-linecap="round"/>
+    <path d="M1105 610q0-88 62-88t62 88v58h-124z"/>
+    <rect x="1088" y="668" width="158" height="34" rx="16"/>
+    <path d="M1167 702v72M1108 790h118" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- tesoura, navalha e pente -->
+  <g fill="none" stroke="#d9a05b" stroke-width="7" stroke-linecap="round" opacity=".62">
+    <circle cx="330" cy="112" r="20"/><circle cx="382" cy="112" r="20"/>
+    <path d="M344 126 420 210M368 126 292 210"/>
+    <path d="M1020 96l92 70M1020 96l-18 42 92 70"/>
+    <path d="M930 150h120M950 150v34M980 150v34M1010 150v34M1040 150v34"/>
+  </g>
+  <rect y="790" width="1440" height="110" fill="#0e0805" opacity=".72"/>
+</svg>
+</div>
 <div class="wrap">
   <header>
     <div class="brand">
@@ -116,14 +204,32 @@ input[type="date"]{color-scheme:dark}
   </header>
 
   <main>
-    <section id="login-view" class="card login-card" aria-labelledby="login-title">
-      <h2 id="login-title" style="margin-top:0">Entrar</h2>
+    <section id="login-view" class="card login-card" aria-label="Entrar no admin">
+      <svg class="login-logo" viewBox="0 0 200 200" role="img" aria-label="Logo Barber Bike">
+        <defs><path id="logo-arc" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
+        <circle cx="100" cy="100" r="96" fill="rgba(38,26,16,.72)" stroke="#d9a05b" stroke-width="3"/>
+        <circle cx="100" cy="100" r="84" fill="none" stroke="#8a5a30" stroke-width="1.6" stroke-dasharray="4 5"/>
+        <text font-family="Bebas Neue,sans-serif" font-size="21" letter-spacing="4" fill="#f2cd92">
+          <textPath href="#logo-arc" startOffset="2%">BARBER BIKE • BARBEARIA •</textPath>
+        </text>
+        <path d="M62 82q18-20 38-4 20-16 38 4-16 8-38 2-22 6-38-2z" fill="#f6ecdc"/>
+        <g fill="none" stroke="#d9a05b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="68" cy="132" r="24"/><circle cx="134" cy="132" r="24"/>
+          <path d="M68 132 94 104h40M94 104l14 28M134 132l-16-34M84 98h20M112 94h22"/>
+        </g>
+      </svg>
       <p class="sub">Área do barbeiro. Use o e-mail e a senha do admin.</p>
       <form id="login-form">
         <label for="email">E-mail</label>
         <input id="email" type="email" autocomplete="username" required placeholder="voce@exemplo.com">
         <label for="password">Senha</label>
-        <input id="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+        <div class="password-wrap">
+          <input id="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+          <button type="button" class="eye-btn" id="toggle-password" aria-label="Mostrar senha" aria-pressed="false" aria-controls="password">
+            <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.4 3.9M6.1 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.5 0 2.9-.4 4.1-1"/></svg>
+          </button>
+        </div>
         <button type="submit" class="glass-btn primary" id="login-btn">Entrar no painel</button>
         <button type="button" class="link-btn" id="forgot">Esqueci a senha</button>
       </form>
@@ -220,6 +326,16 @@ input[type="date"]{color-scheme:dark}
     if(code==="auth/network-request-failed")return "Sem conexão agora. Confira sua internet e tente de novo.";
     return "Não consegui entrar agora. Confira sua internet e tente de novo.";
   }
+
+  var togglePasswordBtn=document.getElementById("toggle-password");
+  togglePasswordBtn.addEventListener("click",function(){
+    var passwordEl=document.getElementById("password");
+    var showing=passwordEl.type==="text";
+    passwordEl.type=showing?"password":"text";
+    togglePasswordBtn.setAttribute("aria-pressed",showing?"false":"true");
+    togglePasswordBtn.setAttribute("aria-label",showing?"Mostrar senha":"Ocultar senha");
+    passwordEl.focus();
+  });
 
   if(!auth||!db){
     showStatus(loginStatus,"Não consegui conectar ao Firebase. Confira sua internet e recarregue a página.","error");
@@ -443,7 +559,10 @@ input[type="date"]{color-scheme:dark}
     loginView.classList.remove("hidden");
     logoutBtn.classList.add("hidden");
     document.getElementById("admin-subtitle").textContent="Painel do Leandro Carneiro";
-    document.getElementById("password").value="";
+    var passwordEl=document.getElementById("password");
+    passwordEl.value="";passwordEl.type="password";
+    togglePasswordBtn.setAttribute("aria-pressed","false");
+    togglePasswordBtn.setAttribute("aria-label","Mostrar senha");
   }
 
   auth.onAuthStateChanged(function(user){
