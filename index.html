@@ -113,6 +113,10 @@ input[type="date"]{color-scheme:dark}
 .status.error{background:var(--red-bg);border:1px solid rgba(207,90,69,.55);color:#f0b3a4}
 .hidden{display:none!important}
 .bookings{display:grid;gap:12px}
+.agenda-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.agenda-nav h3{margin:0;flex:1;text-align:center;text-transform:capitalize}
+.day-heading{margin:18px 0 2px;color:var(--tan);text-transform:capitalize}
+.day-heading:first-child{margin-top:0}
 .booking{padding:16px}
 .booking-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .booking h3{margin:0;font-size:1.12rem}
@@ -215,8 +219,14 @@ input[type="date"]{color-scheme:dark}
     <section id="panel-view" class="hidden" aria-labelledby="bookings-title">
       <p class="status" id="panel-status" role="status" aria-live="polite"></p>
 
-      <h2 id="bookings-title">Agendamentos</h2>
-      <p class="sub">Próximos agendamentos, do mais perto para o mais longe. Atualiza em tempo real.</p>
+      <h2 id="bookings-title">Agenda de clientes</h2>
+      <p class="sub">Clientes por dia, mês a mês, o ano inteiro. Atualiza em tempo real.</p>
+      <div class="agenda-nav">
+        <button type="button" class="glass-btn small" id="agenda-prev">‹ Mês anterior</button>
+        <h3 id="agenda-month"></h3>
+        <button type="button" class="glass-btn small" id="agenda-today">Hoje</button>
+        <button type="button" class="glass-btn small" id="agenda-next">Próximo mês ›</button>
+      </div>
       <div class="bookings" id="bookings">
         <div class="card empty">Carregando agendamentos…</div>
       </div>
@@ -340,6 +350,7 @@ input[type="date"]{color-scheme:dark}
   };
   var TIMES=["09:00","09:30","10:00","10:30","11:00","11:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30"];
   var WEEKDAYS_FULL=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  var MONTHS_FULL=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
   var loginView=document.getElementById("login-view");
   var panelView=document.getElementById("panel-view");
@@ -347,6 +358,7 @@ input[type="date"]{color-scheme:dark}
   var panelStatus=document.getElementById("panel-status");
   var logoutBtn=document.getElementById("logout");
   var bookingsEl=document.getElementById("bookings");
+  var agendaMonthEl=document.getElementById("agenda-month");
   var blockDateEl=document.getElementById("block-date");
   var blockTimesEl=document.getElementById("block-times");
   var blockNoteEl=document.getElementById("block-note");
@@ -449,10 +461,16 @@ input[type="date"]{color-scheme:dark}
   }
   function renderBookings(bookings){
     if(!bookings.length){
-      bookingsEl.innerHTML='<div class="card empty">Nenhum agendamento próximo por aqui.</div>';
+      bookingsEl.innerHTML='<div class="card empty">Nenhum cliente neste mês.</div>';
       return;
     }
+    var lastDay="";
     bookingsEl.innerHTML=bookings.map(function(item){
+      var heading="";
+      if(item.data.date!==lastDay){
+        lastDay=item.data.date;
+        heading='<h3 class="day-heading">'+escapeHtml(prettyDate(lastDay))+'</h3>';
+      }
       var b=item.data;
       var digits=String(b.whatsapp||"").replace(/\D/g,"");
       var waLink=digits?'<a class="glass-btn small" target="_blank" rel="noopener" href="https://wa.me/55'+digits+'">WhatsApp</a>':"";
@@ -460,7 +478,7 @@ input[type="date"]{color-scheme:dark}
         ? '<button type="button" class="glass-btn small primary" data-action="confirm" data-id="'+item.id+'">Confirmar</button>' : "";
       var cancelBtn=b.status!=="cancelled"
         ? '<button type="button" class="glass-btn small" data-action="cancel" data-id="'+item.id+'">Cancelar e liberar horário</button>' : "";
-      return '<article class="card booking">'+
+      return heading+'<article class="card booking">'+
         '<div class="booking-top"><div>'+
           '<h3>'+escapeHtml(b.name)+'</h3>'+
           '<div class="when">'+escapeHtml(prettyDate(b.date))+' às '+escapeHtml(b.time)+'</div>'+
@@ -472,10 +490,16 @@ input[type="date"]{color-scheme:dark}
         '</div></article>';
     }).join("");
   }
+  var agendaMonth=(function(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),1);})();
   function startBookings(){
-    var today=new Date();today.setHours(0,0,0,0);
+    if(stopBookings){stopBookings();stopBookings=null;}
+    var start=new Date(agendaMonth.getFullYear(),agendaMonth.getMonth(),1);
+    var end=new Date(agendaMonth.getFullYear(),agendaMonth.getMonth()+1,1);
+    agendaMonthEl.textContent=MONTHS_FULL[start.getMonth()]+" de "+start.getFullYear();
+    bookingsEl.innerHTML='<div class="card empty">Carregando agenda…</div>';
     stopBookings=db.collection("bookings")
-      .where("date",">=",dateKey(today))
+      .where("date",">=",dateKey(start))
+      .where("date","<",dateKey(end))
       .orderBy("date")
       .onSnapshot(function(snapshot){
         var bookings=[];
@@ -558,6 +582,15 @@ input[type="date"]{color-scheme:dark}
     });
   }
   blockDateEl.addEventListener("change",startSlots);
+  document.getElementById("agenda-prev").addEventListener("click",function(){
+    agendaMonth=new Date(agendaMonth.getFullYear(),agendaMonth.getMonth()-1,1);startBookings();
+  });
+  document.getElementById("agenda-next").addEventListener("click",function(){
+    agendaMonth=new Date(agendaMonth.getFullYear(),agendaMonth.getMonth()+1,1);startBookings();
+  });
+  document.getElementById("agenda-today").addEventListener("click",function(){
+    var d=new Date();agendaMonth=new Date(d.getFullYear(),d.getMonth(),1);startBookings();
+  });
 
   bookingsEl.addEventListener("click",function(event){
     var btn=event.target.closest("[data-action]");
@@ -615,7 +648,7 @@ input[type="date"]{color-scheme:dark}
     var today=new Date();
     blockDateEl.min=dateKey(today);
     if(!blockDateEl.value)blockDateEl.value=dateKey(today);
-    if(!stopBookings)startBookings();
+    startBookings();
     startSlots();
   }
   function showLogin(){
