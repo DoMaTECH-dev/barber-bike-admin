@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:,">
+<link rel="icon" href="logo.jpg">
 <title>Barber Bike — Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,6 +138,7 @@ input[type="date"]{color-scheme:dark}
 .time-slot small{display:block;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:2px}
 .time-slot.blocked{background:var(--red-bg);border-color:rgba(207,90,69,.65);color:#f0b3a4}
 .time-slot.booked{background:rgba(217,160,91,.14);border-color:rgba(217,160,91,.65);color:#f2cd92;cursor:not-allowed}
+.tabs{display:flex;gap:10px;margin:18px 0 4px}.tabs button{flex:1}.tabs button[aria-selected="true"]{color:var(--tan-dark);background:linear-gradient(180deg,rgba(255,240,214,.55),rgba(217,160,91,.85) 55%,rgba(201,106,53,.75))}.receipt-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.receipt-summary .card{text-align:center}.receipt-summary strong{display:block;font-size:1.7rem;color:var(--tan)}.receipt-form{display:grid;gap:10px}.receipt-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px}
 @media (min-width:640px){
   .wrap{padding-left:22px;padding-right:22px}
   .times{grid-template-columns:repeat(6,1fr)}
@@ -176,7 +177,7 @@ input[type="date"]{color-scheme:dark}
 </div>
 <div class="wrap">
   <header>
-    <div class="brand">
+    <img src="logo.jpg" alt="Logo Barber Bike" style="width:58px;height:58px;border-radius:50%;object-fit:cover"><div class="brand">
       <strong>BARBER <em>BIKE</em></strong>
       <span id="admin-subtitle">Painel do Leandro Carneiro</span>
     </div>
@@ -185,19 +186,7 @@ input[type="date"]{color-scheme:dark}
 
   <main>
     <section id="login-view" class="card login-card" aria-label="Entrar no admin">
-      <svg class="login-logo" viewBox="0 0 200 200" role="img" aria-label="Logo Barber Bike">
-        <defs><path id="logo-arc" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
-        <circle cx="100" cy="100" r="96" fill="rgba(38,26,16,.72)" stroke="#d9a05b" stroke-width="3"/>
-        <circle cx="100" cy="100" r="84" fill="none" stroke="#8a5a30" stroke-width="1.6" stroke-dasharray="4 5"/>
-        <text font-family="Bebas Neue,sans-serif" font-size="21" letter-spacing="4" fill="#f2cd92">
-          <textPath href="#logo-arc" startOffset="2%">BARBER BIKE • BARBEARIA •</textPath>
-        </text>
-        <path d="M62 82q18-20 38-4 20-16 38 4-16 8-38 2-22 6-38-2z" fill="#f6ecdc"/>
-        <g fill="none" stroke="#d9a05b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="68" cy="132" r="24"/><circle cx="134" cy="132" r="24"/>
-          <path d="M68 132 94 104h40M94 104l14 28M134 132l-16-34M84 98h20M112 94h22"/>
-        </g>
-      </svg>
+      <img class="login-logo" src="logo.jpg" alt="Logo Barber Bike" style="border-radius:50%;object-fit:cover">
       <p class="sub">Área do barbeiro. Use o e-mail e a senha do admin.</p>
       <form id="login-form">
         <label for="email">E-mail</label>
@@ -219,7 +208,7 @@ input[type="date"]{color-scheme:dark}
     <section id="panel-view" class="hidden" aria-labelledby="bookings-title">
       <p class="status" id="panel-status" role="status" aria-live="polite"></p>
 
-      <h2 id="bookings-title">Agenda de clientes</h2>
+      <div class="tabs" role="tablist"><button type="button" class="glass-btn" id="tab-agenda" aria-selected="true">Agenda</button><button type="button" class="glass-btn" id="tab-receipts" aria-selected="false">Recebimentos do dia</button></div><div id="agenda-tab"><h2 id="bookings-title">Agenda de clientes</h2>
       <p class="sub">Clientes por dia, mês a mês, o ano inteiro. Atualiza em tempo real.</p>
       <div class="agenda-nav">
         <button type="button" class="glass-btn small" id="agenda-prev">‹ Mês anterior</button>
@@ -240,6 +229,13 @@ input[type="date"]{color-scheme:dark}
           <p class="sub" id="block-note" style="margin:10px 0 0"></p>
         </div>
         <div class="times" id="block-times" aria-label="Horários do dia escolhido"></div>
+      </div></div>
+      <div id="receipts-tab" class="hidden">
+        <h2>Recebimentos do dia</h2><p class="sub">Pix recebido e quantos cortes foram no dia.</p>
+        <label for="receipt-date">Dia</label><input id="receipt-date" type="date">
+        <div class="receipt-summary"><div class="card"><span>Total no Pix</span><strong id="receipt-total">R$ 0,00</strong></div><div class="card"><span>Cortes no dia</span><strong id="receipt-count">0</strong></div></div>
+        <form id="receipt-form" class="card receipt-form"><label for="receipt-service" style="margin-top:0">Serviço</label><input id="receipt-service" required placeholder="Corte"><label for="receipt-value">Valor no Pix</label><input id="receipt-value" required inputmode="decimal" placeholder="35,00"><button class="glass-btn primary" type="submit">Adicionar recebimento</button></form>
+        <div class="bookings" id="receipts" style="margin-top:14px"></div>
       </div>
     </section>
   </main>
@@ -638,6 +634,37 @@ input[type="date"]{color-scheme:dark}
     });
   });
 
+  var stopReceipts=null;
+  var receiptDateEl=document.getElementById("receipt-date");
+  function setTab(receipts){
+    document.getElementById("agenda-tab").classList.toggle("hidden",receipts);
+    document.getElementById("receipts-tab").classList.toggle("hidden",!receipts);
+    document.getElementById("tab-agenda").setAttribute("aria-selected",receipts?"false":"true");
+    document.getElementById("tab-receipts").setAttribute("aria-selected",receipts?"true":"false");
+  }
+  document.getElementById("tab-agenda").addEventListener("click",function(){setTab(false);});
+  document.getElementById("tab-receipts").addEventListener("click",function(){setTab(true);});
+  function startReceipts(){
+    if(stopReceipts)stopReceipts();
+    stopReceipts=db.collection("receipts").where("date","==",receiptDateEl.value).onSnapshot(function(snapshot){
+      var items=[],total=0,cuts=0;
+      snapshot.forEach(function(doc){var d=doc.data()||{};items.push({id:doc.id,data:d});total+=Number(d.value||0);if(String(d.service||"").toLowerCase().indexOf("corte")>=0)cuts++;});
+      document.getElementById("receipt-total").textContent=money(total);
+      document.getElementById("receipt-count").textContent=cuts;
+      document.getElementById("receipts").innerHTML=items.length?items.map(function(item){return '<div class="card receipt-item"><div><b>'+escapeHtml(item.data.service)+'</b><br><span class="sub">Pix</span></div><b>'+money(item.data.value)+'</b><button type="button" class="glass-btn small danger" data-receipt-delete="'+item.id+'">Excluir</button></div>';}).join(""):'<div class="card empty">Nenhum recebimento neste dia.</div>';
+    },function(){showStatus(panelStatus,"Não consegui carregar recebimentos. Confira regras do Firestore.","error");});
+  }
+  receiptDateEl.addEventListener("change",startReceipts);
+  document.getElementById("receipt-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var value=Number(document.getElementById("receipt-value").value.replace(",","."));
+    if(!value||value<=0)return;
+    db.collection("receipts").add({date:receiptDateEl.value,service:document.getElementById("receipt-service").value.trim(),value:value,payment:"Pix",createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){e.target.reset();showStatus(panelStatus,"Recebimento salvo.","ok");}).catch(function(){showStatus(panelStatus,"Não consegui salvar recebimento.","error");});
+  });
+  document.getElementById("receipts").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-receipt-delete]");if(!btn)return;
+    if(window.confirm("Excluir este recebimento?"))db.collection("receipts").doc(btn.getAttribute("data-receipt-delete")).delete();
+  });
   function showPanel(user){
     document.getElementById("bg-scene").classList.add("hidden");
     if(window.__bgWave)window.__bgWave.stop();
@@ -648,12 +675,15 @@ input[type="date"]{color-scheme:dark}
     var today=new Date();
     blockDateEl.min=dateKey(today);
     if(!blockDateEl.value)blockDateEl.value=dateKey(today);
+    if(!receiptDateEl.value)receiptDateEl.value=dateKey(today);
     startBookings();
     startSlots();
+    startReceipts();
   }
   function showLogin(){
     if(stopBookings){stopBookings();stopBookings=null;}
     if(stopSlots){stopSlots();stopSlots=null;}
+    if(stopReceipts){stopReceipts();stopReceipts=null;}
     panelView.classList.add("hidden");
     document.getElementById("bg-scene").classList.remove("hidden");
     if(window.__bgWave)window.__bgWave.start();
